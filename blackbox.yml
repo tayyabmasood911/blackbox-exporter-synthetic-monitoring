@@ -6,5 +6,38 @@ modules:
       valid_status_codes: [200, 201, 204]
       method: GET
       preferred_ip_protocol: ip4
+      fail_if_not_ssl: true
       tls_config:
         insecure_skip_verify: false
+
+  http_post_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      valid_status_codes: [200, 201, 202]
+      method: POST
+      headers:
+        Content-Type: "application/json"
+      body: '{"ping": "pong"}'
+
+  tcp_connect:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4
+
+  dns:
+    prober: dns
+    timeout: 3s
+    dns:
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      query_name: "kubernetes.default.svc.cluster.local"
+      query_type: "A"
+      valid_rcodes: [NOERROR]
+
+  icmp:
+    prober: icmp
+    timeout: 3s
+    icmp:
+      preferred_ip_protocol: ip4

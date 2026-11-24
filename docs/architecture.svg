@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="100%" height="100%">
+  <!-- Pure White Background -->
+  <rect width="100%" height="100%" fill="#ffffff"/>
+
+  <defs>
+    <style>
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 700; fill: #0f172a; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 400; fill: #475569; }
+      .badge-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; font-weight: 600; fill: #ffffff; }
+      .group-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; fill: #64748b; }
+      .node-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 14px; font-weight: 600; fill: #0f172a; }
+      .node-desc { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 11px; fill: #475569; }
+      .node-tag { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; font-size: 10px; font-weight: 500; fill: #0284c7; }
+      .solid-arrow { stroke: #0284c7; stroke-width: 2; fill: none; }
+      .accent-arrow { stroke: #6366f1; stroke-width: 2; fill: none; }
+      .return-arrow { stroke: #0d9488; stroke-width: 2; stroke-dasharray: 4,4; fill: none; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7" />
+    </marker>
+    <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6366f1" />
+    </marker>
+    <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0d9488" />
+    </marker>
+  </defs>
+
+  <!-- Header Section -->
+  <g transform="translate(60, 40)">
+    <rect x="0" y="0" width="1080" height="70" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="30" y="32" class="title">Blackbox Exporter Synthetic Monitoring Architecture</text>
+    <text x="30" y="52" class="subtitle">Multi-Protocol Ingress Probing (HTTP/HTTPS, TCP, DNS, ICMP) &amp; Prometheus Metric Relabeling Pipeline</text>
+    <rect x="910" y="22" width="140" height="26" rx="13" fill="#0284c7"/>
+    <text x="980" y="39" text-anchor="middle" class="badge-text">SYNTHETICS ENGINE</text>
+  </g>
+
+  <!-- 1. Prometheus Scrape & Relabeling Controller -->
+  <g transform="translate(60, 140)">
+    <rect x="0" y="0" width="250" height="500" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="20" y="30" class="group-title">1. Prometheus Scraper</text>
+
+    <g transform="translate(15, 55)">
+      <rect width="220" height="110" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+      <circle cx="25" cy="25" r="10" fill="#e0f2fe"/>
+      <path d="M 21 27 L 25 18 L 29 27 Z" fill="#0284c7"/>
+      <text x="45" y="24" class="node-title">Scrape Controller</text>
+      <text x="45" y="38" class="node-desc">GET /probe?target=...&amp;module=...</text>
+      <text x="20" y="65" class="node-desc">Interval: 15s • Timeout: 10s</text>
+      <text x="20" y="80" class="node-desc">Parallel Worker Pools</text>
+      <text x="20" y="98" class="node-tag">4 Scrape Jobs Configured</text>
+    </g>
+
+    <g transform="translate(15, 180)">
+      <rect width="220" height="170" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <text x="20" y="25" class="node-title">Relabeling Pipeline</text>
+      <text x="20" y="45" class="node-desc">Transforms target metadata:</text>
+      <rect x="15" y="55" width="190" height="24" rx="4" fill="#f1f5f9"/>
+      <text x="25" y="71" style="font-family: monospace; font-size: 10px; fill: #334155;">__address__ ➔ __param_target</text>
+      <rect x="15" y="85" width="190" height="24" rx="4" fill="#f1f5f9"/>
+      <text x="25" y="101" style="font-family: monospace; font-size: 10px; fill: #334155;">__param_target ➔ instance</text>
+      <rect x="15" y="115" width="190" height="24" rx="4" fill="#f1f5f9"/>
+      <text x="25" y="131" style="font-family: monospace; font-size: 10px; fill: #334155;">__address__ ➔ blackbox:9115</text>
+      <text x="20" y="156" class="node-desc">Preserves original URL labels</text>
+    </g>
+
+    <g transform="translate(15, 365)">
+      <rect width="220" height="115" rx="8" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+      <text x="15" y="25" class="node-title" style="font-size: 12px; fill: #475569;">Target Inventories</text>
+      <text x="15" y="48" class="node-desc">• Ingress Domain Gateways</text>
+      <text x="15" y="68" class="node-desc">• Internal Stateful Clusters</text>
+      <text x="15" y="88" class="node-desc">• Public / Cloud Anycast DNS</text>
+      <text x="15" y="106" class="node-desc">• Multi-Cloud Router IP Interfaces</text>
+    </g>
+  </g>
+
+  <!-- Arrow: Scraper -> Exporter -->
+  <path d="M 310 320 L 370 320" class="solid-arrow" marker-end="url(#arrow)"/>
+
+  <!-- 2. Blackbox Exporter Core Multi-Module Prober -->
+  <g transform="translate(370, 140)">
+    <rect x="0" y="0" width="370" height="500" rx="10" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>
+    <text x="25" y="30" class="group-title">2. Blackbox Prober Modules (config.yml)</text>
+
+    <!-- Module 1: HTTP/HTTPS -->
+    <g transform="translate(20, 55)">
+      <rect width="330" height="95" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+      <rect x="15" y="15" width="26" height="26" rx="4" fill="#e0f2fe"/>
+      <text x="28" y="33" text-anchor="middle" style="font-family: sans-serif; font-size: 12px; font-weight:bold; fill:#0284c7;">H</text>
+      <text x="50" y="26" class="node-title">http_2xx / http_post_2xx</text>
+      <text x="50" y="40" class="node-tag">Layer 7 • HTTP / TLS 1.3</text>
+      <text x="15" y="65" class="node-desc">Status Codes: [200, 201, 204] • Strict SSL Cert Expiry Check</text>
+      <text x="15" y="82" class="node-desc">Fail-if-not-SSL • Custom Headers &amp; JSON Payload Validation</text>
+    </g>
+
+    <!-- Module 2: TCP -->
+    <g transform="translate(20, 160)">
+      <rect width="330" height="95" rx="8" fill="#ffffff" stroke="#6366f1" stroke-width="1.5"/>
+      <rect x="15" y="15" width="26" height="26" rx="4" fill="#ede9fe"/>
+      <text x="28" y="33" text-anchor="middle" style="font-family: sans-serif; font-size: 12px; font-weight:bold; fill:#6366f1;">T</text>
+      <text x="50" y="26" class="node-title">tcp_connect</text>
+      <text x="50" y="40" class="node-tag" style="fill:#6366f1;">Layer 4 • Socket Handshake</text>
+      <text x="15" y="65" class="node-desc">SYN/ACK Handshake Latency • Banner Regex Matching</text>
+      <text x="15" y="82" class="node-desc">Validates DB, Redis, and Message Broker Port Availability</text>
+    </g>
+
+    <!-- Module 3: DNS -->
+    <g transform="translate(20, 265)">
+      <rect width="330" height="95" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+      <rect x="15" y="15" width="26" height="26" rx="4" fill="#ccfbf1"/>
+      <text x="28" y="33" text-anchor="middle" style="font-family: sans-serif; font-size: 12px; font-weight:bold; fill:#0d9488;">D</text>
+      <text x="50" y="26" class="node-title">dns (UDP / TCP Query)</text>
+      <text x="50" y="40" class="node-tag" style="fill:#0d9488;">Layer 7 • Name Resolution</text>
+      <text x="15" y="65" class="node-desc">Validates SOA / A / AAAA Records • Transport: UDP/TCP</text>
+      <text x="15" y="82" class="node-desc">Expected RCode: NOERROR • Latency Breakdown per Nameserver</text>
+    </g>
+
+    <!-- Module 4: ICMP -->
+    <g transform="translate(20, 370)">
+      <rect width="330" height="95" rx="8" fill="#ffffff" stroke="#f59e0b" stroke-width="1.5"/>
+      <rect x="15" y="15" width="26" height="26" rx="4" fill="#fef3c7"/>
+      <text x="28" y="33" text-anchor="middle" style="font-family: sans-serif; font-size: 12px; font-weight:bold; fill:#d97706;">I</text>
+      <text x="50" y="26" class="node-title">icmp (Network Ping)</text>
+      <text x="50" y="40" class="node-tag" style="fill:#d97706;">Layer 3 • IP Echo &amp; Jitter</text>
+      <text x="15" y="65" class="node-desc">RTT Microsecond Resolution • Packet Loss Ratios</text>
+      <text x="15" y="82" class="node-desc">Linux CAP_NET_RAW Unprivileged Socket Execution</text>
+    </g>
+  </g>
+
+  <!-- Arrow: Prober -> Target -->
+  <path d="M 740 320 L 800 320" class="accent-arrow" marker-end="url(#arrow-indigo)"/>
+
+  <!-- 3. Target Infrastructure & Monitored Assets -->
+  <g transform="translate(800, 140)">
+    <rect x="0" y="0" width="340" height="500" rx="10" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1.5"/>
+    <text x="25" y="30" class="group-title">3. Monitored Targets &amp; Output SLIs</text>
+
+    <!-- Target Box -->
+    <g transform="translate(20, 55)">
+      <rect width="300" height="150" rx="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+      <text x="20" y="25" class="node-title">Monitored Endpoints</text>
+      <text x="20" y="48" class="node-desc">🌐 <b>HTTP:</b> https://api.enterprise.io/health</text>
+      <text x="20" y="70" class="node-desc">🗄️ <b>TCP:</b> postgres.cluster:5432, redis:6379</text>
+      <text x="20" y="92" class="node-desc">🔍 <b>DNS:</b> CoreDNS (10.96.0.10:53), 1.1.1.1</text>
+      <text x="20" y="114" class="node-desc">📡 <b>ICMP:</b> Gateway VPC Routers &amp; Baremetal Nodes</text>
+      <text x="20" y="136" class="node-tag">Active Real-Time Probing</text>
+    </g>
+
+    <!-- Output Metrics Box -->
+    <g transform="translate(20, 220)">
+      <rect width="300" height="245" rx="8" fill="#ffffff" stroke="#0d9488" stroke-width="1.5"/>
+      <text x="20" y="25" class="node-title">Prometheus Telemetry Metrics</text>
+      <text x="20" y="45" class="node-tag" style="fill:#0d9488;">SLO &amp; ERROR BUDGET DRIVERS</text>
+
+      <g transform="translate(15, 60)">
+        <rect width="270" height="35" rx="4" fill="#f0fdf4"/>
+        <text x="10" y="22" style="font-family: monospace; font-size: 11px; font-weight:bold; fill:#166534;">probe_success == 1</text>
+      </g>
+
+      <g transform="translate(15, 105)">
+        <rect width="270" height="35" rx="4" fill="#f0fdf4"/>
+        <text x="10" y="22" style="font-family: monospace; font-size: 11px; font-weight:bold; fill:#166534;">probe_duration_seconds</text>
+      </g>
+
+      <g transform="translate(15, 150)">
+        <rect width="270" height="35" rx="4" fill="#f0fdf4"/>
+        <text x="10" y="22" style="font-family: monospace; font-size: 11px; font-weight:bold; fill:#166534;">probe_ssl_earliest_cert_expiry</text>
+      </g>
+
+      <g transform="translate(15, 195)">
+        <rect width="270" height="35" rx="4" fill="#f0fdf4"/>
+        <text x="10" y="22" style="font-family: monospace; font-size: 11px; font-weight:bold; fill:#166534;">probe_http_status_code</text>
+      </g>
+    </g>
+  </g>
+</svg>

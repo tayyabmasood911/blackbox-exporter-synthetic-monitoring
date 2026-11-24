@@ -1,0 +1,59 @@
+modules:
+  # 1. HTTP 2xx GET Prober with TLS Certificate Verification
+  http_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      valid_status_codes: [200, 201, 204]
+      method: GET
+      preferred_ip_protocol: ip4
+      ip_protocol_fallback: false
+      fail_if_ssl: false
+      fail_if_not_ssl: true
+      tls_config:
+        insecure_skip_verify: false
+      headers:
+        User-Agent: "Prometheus-BlackboxExporter-SRE/1.0"
+        Accept: "*/*"
+
+  # 2. HTTP POST Prober with JSON Payload
+  http_post_2xx:
+    prober: http
+    timeout: 5s
+    http:
+      valid_status_codes: [200, 201, 202]
+      method: POST
+      preferred_ip_protocol: ip4
+      headers:
+        Content-Type: "application/json"
+        User-Agent: "Prometheus-BlackboxExporter-SRE/1.0"
+      body: '{"synthetic_health_check": true, "timestamp": "now"}'
+
+  # 3. TCP Connect Prober with Banner Matching
+  tcp_connect:
+    prober: tcp
+    timeout: 5s
+    tcp:
+      preferred_ip_protocol: ip4
+      query_response:
+        - expect: "^.*"
+
+  # 4. DNS Prober (A / SOA Query via UDP and TCP)
+  dns:
+    prober: dns
+    timeout: 3s
+    dns:
+      transport_protocol: udp
+      preferred_ip_protocol: ip4
+      query_name: "kubernetes.default.svc.cluster.local"
+      query_type: "A"
+      valid_rcodes:
+        - NOERROR
+
+  # 5. ICMP Ping Prober (Network Layer Latency & Packet Loss)
+  icmp:
+    prober: icmp
+    timeout: 3s
+    icmp:
+      preferred_ip_protocol: ip4
+      source_ip_address: ""

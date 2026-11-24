@@ -1,128 +1,144 @@
-# :rocket: Blackbox Exporter Synthetic Monitoring
+# Blackbox Exporter Synthetic Monitoring Architecture
 
 <div align="center">
 
-[![Status](https://img.shields.io/badge/status-production--ready-brightgreen?style=for-the-badge&logo=git)]()
-[![Domain](https://img.shields.io/badge/domain-SRE--and--Observability-blueviolet?style=for-the-badge)]()
+[![Status](https://img.shields.io/badge/status-production--ready-brightgreen?style=for-the-badge&logo=prometheus)]()
+[![Domain](https://img.shields.io/badge/domain-Observability%20%26%20Synthetics-blueviolet?style=for-the-badge)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg?style=for-the-badge&logo=github)](https://github.com/T9113/blackbox-exporter-synthetic-monitoring/pulls)
-[![Security Hardened](https://img.shields.io/badge/security-hardened-red?style=for-the-badge&logo=shield)]()
+[![Security Policy](https://img.shields.io/badge/security-hardened-red?style=for-the-badge&logo=shield)](SECURITY.md)
 
 </div>
 
 ---
 
-## :memo: Executive Summary
+## 📌 Executive Summary
 
-**Blackbox Exporter Synthetic Monitoring** is an enterprise-grade production engineering implementation designed for mission-critical deployments. Built to meet stringent requirements for **99.99% availability**, zero-trust security boundaries, automated resilience, and seamless CI/CD delivery.
+**Blackbox Exporter Synthetic Monitoring** provides an enterprise-grade outside-in observability architecture engineered to measure true user-perceived availability, network latency, TLS certificate validity, and endpoint health across distributed multi-region infrastructures.
 
-Key operational outcomes:
-- **Resilience:** Multi-zone high availability with automated fault detection and recovery.
-- **Scalability:** Elastic horizontal scaling responsive to real-time workload demand.
-- **Security:** Strict adherence to least-privilege RBAC, encrypted communications, and zero committed secrets.
-- **Maintainability:** Modular, declarative configuration aligned with cloud-native industry standards.
+Operating in tandem with Prometheus, this system performs active synthetic probing over Layer 3 (ICMP), Layer 4 (TCP connect & banner matching), and Layer 7 (HTTP/HTTPS GET/POST and DNS resolution), translating raw network probe responses into high-resolution Service Level Indicators (SLIs) to safeguard SLA/SLO budgets.
 
----
-
-## :building_construction: System Architecture
-
-```text
-+-------------------------------------------------------------------------------+
-|                       Blackbox Exporter Synthetic Monitoring Architecture Blueprint                    |
-|                                                                               |
-|   [Client Ingress] ===> [API Gateway / Traffic Router (TLS 1.3 / mTLS)]       |
-|                                     |                                         |
-|                                     v                                         |
-|                         [Core Workload Cluster]                               |
-|                         (Multi-Replica / Multi-AZ)                            |
-|                                     |                                         |
-|                 +-------------------+-------------------+                     |
-|                 |                                       |                     |
-|                 v                                       v                     |
-|     [Persistence & Storage Layer]           [Observability & Telemetry Engine]|
-|      (Encrypted at Rest / KMS)              (Prometheus / OTLP / OpenSearch)  |
-+-------------------------------------------------------------------------------+
-```
+### Key Operational Outcomes
+- **Comprehensive Protocol Coverage:** Probes endpoints across HTTP 2xx, HTTP POST payloads, TCP sockets, DNS nameservers, and ICMP ping.
+- **Proactive SSL/TLS Monitoring:** Automatically tracks TLS handshake duration and alerts ahead of certificate expiration via `probe_ssl_earliest_cert_expiry`.
+- **Zero-Touch Target Relabeling:** Uses standard Prometheus `relabel_configs` to decouple target URL lists from the Blackbox exporter container address.
+- **Microsecond Resolution:** Captures granular latency breakdowns including DNS lookup, TCP connect, TLS handshake, and Time-To-First-Byte (TTFB).
 
 ---
 
-## :sparkles: Key Enterprise Capabilities
+## 🏗️ System Architecture
 
-- :zap: **High Availability & Fault Tolerance:** Eliminates single points of failure via multi-node redundancy and health check probes.
-- :shield: **Zero-Trust Security Posture:** Enforces non-root runtime environments, ephemeral credentials, and automated vulnerability scanning.
-- :chart_with_upwards_trend: **Elastic Autoscaling:** Dynamic resource provisioning based on custom throughput, memory pressure, and queue depth.
-- :mag: **Full-Stack Observability:** Standardized structured telemetry, metrics instrumentation, and distributed request tracing.
-- :package: **GitOps & CI/CD Automation:** Infrastructure and configuration managed declaratively with automated testing and continuous deployment.
+The following pure-white vector diagram outlines the probing lifecycle from Prometheus scrape jobs through Blackbox protocol modules to monitored infrastructure assets:
+
+<div align="center">
+  <img src="docs/architecture.svg" alt="Blackbox Exporter Synthetic Monitoring Architecture" width="100%" />
+</div>
 
 ---
 
-## :file_folder: Repository Directory Structure
+## ✨ Prober Modules & Capabilities
+
+| Module | Protocol Layer | Detection Capabilities | Key Output Metric |
+| :--- | :--- | :--- | :--- |
+| `http_2xx` | Layer 7 (HTTP/S) | Status code validation (200, 201, 204), TLS cert expiry, TTFB | `probe_http_status_code`, `probe_duration_seconds` |
+| `http_post_2xx`| Layer 7 (HTTP POST) | Synthetic JSON payload health check, authentication headers | `probe_http_content_length`, `probe_success` |
+| `tcp_connect` | Layer 4 (TCP) | Socket handshake latency, banner matching, DB/cache availability | `probe_tcp_connect_time_seconds`, `probe_success` |
+| `dns` | Layer 7 (DNS) | UDP/TCP transport, SOA/A record lookup, NOERROR validation | `probe_dns_lookup_time_seconds`, `probe_success` |
+| `icmp` | Layer 3 (ICMP) | Raw socket ping, round-trip time (RTT), network packet loss | `probe_ip_protocol`, `probe_duration_seconds` |
+
+---
+
+## 📂 Repository Layout
 
 ```text
 .
-|-- config/              # Declarative configuration and environment definitions
-|-- src/                 # Production source code and manifests
-|-- scripts/             # Operational automation, setup, and maintenance scripts
-|-- tests/               # Comprehensive validation and unit test suites
-|-- LICENSE              # MIT Open Source License
-`-- README.md            # Enterprise architectural documentation
+├── config.yml                   # Enterprise Blackbox Exporter configuration with all 4 prober modules
+├── blackbox.yml                 # Lightweight modular prober definitions
+├── prometheus.yml               # Production Prometheus scrape configuration with target relabeling
+├── docker-compose.yml           # Unified local sandbox running Blackbox Exporter + Prometheus
+├── Makefile                     # Build, lint, test, and scan developer targets
+├── SECURITY.md                  # Responsible vulnerability disclosure policy
+├── .gitattributes               # Cross-platform line ending normalization
+├── config/
+│   └── production.env.example   # Environment template for containerized deployments
+├── docs/
+│   └── architecture.svg         # Pure white theme architectural vector blueprint
+├── scripts/
+│   └── healthcheck.sh           # Daemon synthetic health verification probe
+└── tests/
+    └── test_validation.py       # Automated configuration and module validation suite
 ```
 
 ---
 
-## :zap: Quick Start & Deployment
+## ⚡ Quick Start & Verification
 
 ### Prerequisites
-- Git `>= 2.40`
-- Docker Engine `>= 24.0` / Cloud CLI (AWS / GCP / Azure / Kubernetes)
+- Docker Engine `>= 24.0` & Docker Compose v2
+- Python `>= 3.9`
+- `curl`
 
-### Deployment Steps
+### 1. Validate Configurations
+Run the Python test suite to verify module configurations and Prometheus job mappings:
 ```bash
-# 1. Clone the repository
-git clone https://github.com/T9113/blackbox-exporter-synthetic-monitoring.git
-cd blackbox-exporter-synthetic-monitoring
+python3 -m unittest discover -s tests -p "test_*.py"
+```
 
-# 2. Inspect and configure environment parameters
-cp config/example.env config/.env
+### 2. Launch Local Synthetics Stack
+Deploy Blackbox Exporter alongside Prometheus:
+```bash
+docker compose up -d
+```
 
-# 3. Validate configurations and syntax
-# Run linters, dry-run validations, or unit test suites
+### 3. Verify Daemon Health
+Run the automated healthcheck script:
+```bash
+bash scripts/healthcheck.sh
+```
 
-# 4. Deploy workloads / infrastructure
-# Execute deployment manifests or container runtime
+### 4. Perform a Manual Synthetic Probe
+Test an external target directly via Blackbox Exporter:
+```bash
+# HTTP probe against GitHub
+curl "http://localhost:9115/probe?target=https://github.com&module=http_2xx"
+
+# DNS probe against Cloudflare DNS
+curl "http://localhost:9115/probe?target=1.1.1.1:53&module=dns"
 ```
 
 ---
 
-## :gear: Configuration Reference
+## ⚙️ Prometheus Target Relabeling Pattern
 
-| Parameter | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `ENVIRONMENT` | string | `production` | Deployment environment target (`staging`, `production`) |
-| `LOG_LEVEL` | string | `info` | Structured logging verbosity (`debug`, `info`, `warn`, `error`) |
-| `METRICS_ENABLED` | boolean | `true` | Enables real-time Prometheus / OpenTelemetry telemetry export |
-| `TLS_MIN_VERSION` | string | `TLSv1.3` | Minimum allowable TLS protocol version for network traffic |
+Every Prometheus scrape job uses the standard relabel pattern to seamlessly route requests through the Blackbox daemon while preserving target instance identities:
 
----
-
-## :lock: Security, Compliance & Governance
-
-1. **Least-Privilege Execution:** Services run under restricted service accounts with zero root permissions.
-2. **Encrypted Data In-Flight & At-Rest:** AES-256 / KMS envelope encryption for persistent state and TLS 1.3 for network transport.
-3. **Automated Supply Chain Security:** All dependencies and container images verified against CVE databases using Trivy and Semgrep.
-4. **Zero-Secret Guarantee:** No hardcoded tokens, passwords, or private keys exist in this codebase.
-
----
-
-## :bust_in_silhouette: Author & Maintainer
-
-**Tayyab Masood**  
-Cloud Solutions Architect & Senior DevOps Engineer  
-- :globe_with_meridians: **GitHub:** [@T9113](https://github.com/T9113)  
-- :scroll: **Certification:** AWS Certified Solutions Architect - Associate  
+```yaml
+scrape_configs:
+  - job_name: 'blackbox-http'
+    metrics_path: /probe
+    params:
+      module: [http_2xx]
+    static_configs:
+      - targets:
+          - https://api.production.internal/health
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: blackbox-exporter:9115
+```
 
 ---
 
-## :page_facing_up: License
+## 🛡️ Security & Hardening Controls
 
-This project is licensed under the **MIT License** - see the [LICENSE](LICENSE) file for details.
+- **SSRF Prevention:** Restrict target parameter inputs using Kubernetes NetworkPolicies so the Blackbox container cannot access internal link-local metadata addresses (`169.254.169.254`).
+- **Minimal Capabilities:** Operates under unprivileged user `nobody:nobody` (UID 65534); Linux capability `CAP_NET_RAW` is granted exclusively for ICMP socket generation.
+- **Strict TLS:** All HTTP probers enforce `insecure_skip_verify: false` to ensure expired or invalid certificates trigger immediate alerts.
+
+---
+
+## 📜 License
+
+Distributed under the MIT License. See [LICENSE](LICENSE) for details.
