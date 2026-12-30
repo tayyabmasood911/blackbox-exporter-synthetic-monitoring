@@ -15,7 +15,12 @@ class TestBlackboxMonitoringConfig(unittest.TestCase):
             "config.yml",
             "blackbox.yml",
             "prometheus.yml",
+            "alert.rules.yml",
             "docker-compose.yml",
+            "grafana/dashboards/blackbox-starter.json",
+            "k8s/configmap.yaml",
+            "k8s/deployment.yaml",
+            "k8s/service.yaml",
             "docs/architecture.svg"
         ]
         for file_path in required_files:
@@ -48,6 +53,29 @@ class TestBlackboxMonitoringConfig(unittest.TestCase):
         self.assertIn("blackbox-tcp", jobs)
         self.assertIn("blackbox-dns", jobs)
         self.assertIn("blackbox-icmp", jobs)
+
+    def test_alert_rules_defined(self):
+        with open("alert.rules.yml", "r", encoding="utf-8") as f:
+            rules_doc = yaml.safe_load(f)
+        alerts = {
+            r["alert"]
+            for g in rules_doc.get("groups", [])
+            for r in g.get("rules", [])
+        }
+        self.assertIn("EndpointDown", alerts)
+        self.assertIn("SSLCertExpiringSoon", alerts)
+        self.assertIn("HighProbeLatency", alerts)
+
+    def test_grafana_dashboard_and_k8s_manifests(self):
+        import json
+        with open("grafana/dashboards/blackbox-starter.json", "r", encoding="utf-8") as f:
+            dash = json.load(f)
+        self.assertIn("panels", dash)
+        for fname in ["configmap.yaml", "deployment.yaml", "service.yaml"]:
+            with open(os.path.join("k8s", fname), "r", encoding="utf-8") as f:
+                doc = yaml.safe_load(f)
+            self.assertIn("apiVersion", doc)
+            self.assertIn("kind", doc)
 
     def test_architecture_diagram_white_theme(self):
         with open("docs/architecture.svg", "r", encoding="utf-8") as f:

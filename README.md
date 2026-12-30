@@ -13,7 +13,7 @@
 
 ## 📌 Executive Summary
 
-**Blackbox Exporter Synthetic Monitoring** provides an enterprise-grade outside-in observability architecture engineered to measure true user-perceived availability, network latency, TLS certificate validity, and endpoint health across distributed multi-region infrastructures.
+**Blackbox Exporter Synthetic Monitoring** provides an outside-in observability setup for measuring endpoint availability, network latency, and TLS certificate validity across HTTP, TCP, DNS, and ICMP targets.
 
 Operating in tandem with Prometheus, this system performs active synthetic probing over Layer 3 (ICMP), Layer 4 (TCP connect & banner matching), and Layer 7 (HTTP/HTTPS GET/POST and DNS resolution), translating raw network probe responses into high-resolution Service Level Indicators (SLIs) to safeguard SLA/SLO budgets.
 
@@ -53,9 +53,13 @@ The following pure-white vector diagram outlines the probing lifecycle from Prom
 .
 ├── config.yml                   # Enterprise Blackbox Exporter configuration with all 4 prober modules
 ├── blackbox.yml                 # Lightweight modular prober definitions
-├── prometheus.yml               # Production Prometheus scrape configuration with target relabeling
-├── docker-compose.yml           # Unified local sandbox running Blackbox Exporter + Prometheus
-├── Makefile                     # Build, lint, test, and scan developer targets
+├── prometheus.yml               # Prometheus scrape configuration with target relabeling
+├── alert.rules.yml              # Prometheus alert rules (EndpointDown, SSLCertExpiringSoon, HighProbeLatency)
+├── docker-compose.yml           # Local sandbox running Blackbox Exporter + Prometheus
+├── grafana/
+│   └── dashboards/              # Starter Grafana dashboard JSON
+├── k8s/                         # Kubernetes ConfigMap, Deployment, and Service manifests
+├── Makefile                     # Validation, lint, test, and local stack targets
 ├── SECURITY.md                  # Responsible vulnerability disclosure policy
 ├── .gitattributes               # Cross-platform line ending normalization
 ├── config/

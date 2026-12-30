@@ -1,0 +1,29 @@
+groups:
+  - name: blackbox_synthetic_alerts
+    rules:
+      - alert: EndpointDown
+        expr: probe_success == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Synthetic probe failed for {{ $labels.instance }}"
+          description: "Blackbox probe {{ $labels.job }} has returned probe_success == 0 for {{ $labels.instance }} for more than 2 minutes."
+
+      - alert: SSLCertExpiringSoon
+        expr: (probe_ssl_earliest_cert_expiry - time()) / 86400 < 14
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "TLS certificate expiring soon for {{ $labels.instance }}"
+          description: "Certificate for {{ $labels.instance }} expires in {{ printf \"%.1f\" $value }} days."
+
+      - alert: HighProbeLatency
+        expr: probe_duration_seconds > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High probe latency on {{ $labels.instance }}"
+          description: "Synthetic probe duration for {{ $labels.instance }} has exceeded 2s (current: {{ printf \"%.2f\" $value }}s)."
